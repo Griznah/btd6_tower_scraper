@@ -16,7 +16,7 @@ from selenium.webdriver.support import expected_conditions as EC
 # Configure for BTD6
 FANDOM_SITE = 'bloons'
 FANDOM_URL = f'https://{FANDOM_SITE}.fandom.com'
-JSON_FILE = f"projects/{FANDOM_SITE}_all_towers.json"
+JSON_FILE = f"projects/{FANDOM_SITE}_all_towers_final.json"
 
 # Headers to mimic a browser request
 HEADERS = {
