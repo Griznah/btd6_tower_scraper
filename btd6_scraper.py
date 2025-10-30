@@ -16,7 +16,7 @@ from selenium.webdriver.support import expected_conditions as EC
 # Configure for BTD6
 FANDOM_SITE = 'bloons'
 FANDOM_URL = f'https://{FANDOM_SITE}.fandom.com'
-JSON_FILE = f"projects/{FANDOM_SITE}_all_towers_2.json"
+JSON_FILE = f"projects/{FANDOM_SITE}_all_towers.json"
 
 # Headers to mimic a browser request
 HEADERS = {
@@ -177,7 +177,7 @@ class BTD6TowerScraper:
                 
                 # Extract costs
                 cost_text = current.get_text()
-                cost_matches = re.findall(r'\$([\d,]+)', cost_text)
+                cost_matches = re.findall(r'\$(\d[\d,]*)', cost_text)
                 if cost_matches and len(cost_matches) >= 4:  # Should have 4 costs (E/M/H/I)
                     costs = [int(c.replace(',', '')) for c in cost_matches[:4]]
                     upgrade_paths[path_name][tier-1]["costs"] = costs
@@ -261,8 +261,8 @@ class BTD6TowerScraper:
         ]
         
         # Save the first 1000 characters of the page for debugging
-        with open('debug_page.html', 'w', encoding='utf-8') as f:
-            f.write(str(soup)[:1000])
+        #with open('debug_page.html', 'w', encoding='utf-8') as f:
+        #    f.write(str(soup)[:1000])
         
         # Try each selector until we find a match
         for selector in infobox_selectors:
