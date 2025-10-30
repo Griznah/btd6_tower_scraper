@@ -16,7 +16,7 @@ from selenium.webdriver.support import expected_conditions as EC
 # Configure for BTD6
 FANDOM_SITE = 'bloons'
 FANDOM_URL = f'https://{FANDOM_SITE}.fandom.com'
-JSON_FILE = f"projects/{FANDOM_SITE}_all_towers.json"
+JSON_FILE = f"projects/{FANDOM_SITE}_all_towers_2.json"
 
 # Headers to mimic a browser request
 HEADERS = {
@@ -31,42 +31,220 @@ class BTD6TowerScraper:
         self.session = requests.Session()
         self.session.headers.update(HEADERS)
     
-    def _get_page_content(self, url: str, use_selenium: bool = False) -> Optional[BeautifulSoup]:
-        """Fetch and parse a web page, optionally using Selenium for JavaScript rendering."""
+    def _get_page_content(self, url: str) -> Optional[BeautifulSoup]:
+        """Fetch and parse a web page using requests."""
         try:
-            if use_selenium:
-                # Set up Chrome in headless mode
-                chrome_options = Options()
-                chrome_options.add_argument('--headless')
-                chrome_options.add_argument('--no-sandbox')
-                chrome_options.add_argument('--disable-dev-shm-usage')
-                
-                driver = webdriver.Chrome(options=chrome_options)
+            print(f"  Fetching {url}...")
+            # Set a reasonable timeout and retry mechanism
+            for attempt in range(3):
                 try:
-                    print(f"  Fetching {url} with Selenium...")
-                    driver.get(url)
-                    # Wait for the page to load (adjust timeout as needed)
-                    WebDriverWait(driver, 10).until(
-                        EC.presence_of_element_located((By.CLASS_NAME, 'page-content'))
+                    response = self.session.get(
+                        url, 
+                        timeout=15,
+                        headers={
+                            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
+                            'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
+                            'Accept-Language': 'en-US,en;q=0.5',
+                        }
                     )
-                    # Let JavaScript execute
-                    time.sleep(2)
-                    page_source = driver.page_source
-                    return BeautifulSoup(page_source, 'html.parser')
-                finally:
-                    driver.quit()
-            else:
-                # First try with requests
-                print(f"  Fetching {url}...")
-                response = self.session.get(url, timeout=10)
-                response.raise_for_status()
-                return BeautifulSoup(response.content, 'html.parser')
-                
+                    response.raise_for_status()
+                    
+                    # Check if we got a valid HTML response
+                    if 'text/html' not in response.headers.get('content-type', ''):
+                        raise ValueError(f"Unexpected content type: {response.headers.get('content-type')}")
+                    
+                    # Parse the HTML
+                    soup = BeautifulSoup(response.content, 'html.parser')
+                    
+                    # Verify we have content
+                    if not soup.find('div', id='content'):
+                        raise ValueError("No content found in the page")
+                        
+                    return soup
+                    
+                except (requests.RequestException, ValueError) as e:
+                    if attempt == 2:  # Last attempt
+                        print(f"  Failed to fetch {url} after 3 attempts: {str(e)}")
+                        return None
+                    
+                    # Wait before retrying
+                    print(f"  Attempt {attempt + 1} failed, retrying...")
+                    time.sleep(1)
+                    
         except Exception as e:
-            print(f"  Error fetching {url}: {str(e)}")
-            # If we haven't tried Selenium yet, try with Selenium
-            if not use_selenium:
-                return self._get_page_content(url, use_selenium=True)
+            print(f"  Unexpected error fetching {url}: {str(e)}")
+            return None
+    
+    def _extract_upgrade_paths(self, soup: BeautifulSoup) -> Dict[str, List[Dict[str, Any]]]:
+        """
+        Extract upgrade paths from the tower page.
+        
+        Args:
+            soup: BeautifulSoup object of the tower page
+            
+        Returns:
+            dict: Dictionary containing upgrade paths with their details
+        """
+        upgrade_paths = {}
+        
+        # Initialize paths with empty data
+        for i in range(1, 4):
+            path_name = f"Path {i}"
+            upgrade_paths[path_name] = [{
+                "name": f"Tier {j}",
+                "costs": [0, 0, 0, 0],  # Easy, Medium, Hard, Impoppable
+                "description": "",
+                "effect": "",
+                "icon": ""
+            } for j in range(1, 6)]
+        
+        # Find the upgrades section
+        upgrades_heading = None
+        for h in soup.find_all(['h2', 'h3']):
+            if 'upgrades' in h.get_text().lower():
+                upgrades_heading = h
+                break
+        
+        if not upgrades_heading:
+            print("Could not find upgrades heading")
+            return upgrade_paths
+        
+        print(f"Found upgrades heading")
+        
+        # Process each path section
+        for path_num in range(1, 4):
+            path_name = f"Path {path_num}"
+            print(f"\nProcessing {path_name}")
+            
+            # Find the path heading
+            path_heading = None
+            for h in soup.find_all(['h3', 'h4']):
+                if f'path {path_num}' in h.get_text().lower():
+                    path_heading = h
+                    break
+            
+            if not path_heading:
+                print(f"  Could not find {path_name} heading")
+                continue
+            
+            # Find all upgrade tables after this heading
+            current = path_heading
+            tier = 1  # Tiers start at 1
+            
+            while current and tier <= 5:  # Max 5 tiers per path
+                current = current.find_next('table')
+                if not current:
+                    break
+                    
+                # Skip if this is not an upgrade table (check for specific class or structure)
+                if 'bloons-upgradebox' not in str(current):
+                    continue
+                
+                print(f"  Found upgrade table for {path_name} Tier {tier}")
+                
+                # Extract upgrade name - look for links with visible text
+                name = ""
+                
+                # First try to find a link with visible text in the header
+                header = current.find('th', class_='bloons-upgradebox-header')
+                if header:
+                    # Find all <a> tags and get the first one with visible text
+                    for a in header.find_all('a'):
+                        if a.text.strip():
+                            name = a.text.strip()
+                            break
+                
+                # If not found in header, try the entire table
+                if not name:
+                    for a in current.find_all('a'):
+                        if a.text.strip() and not a.find('img'):  # Skip links that only contain images
+                            name = a.text.strip()
+                            break
+                
+                # If still not found, try to extract from image alt text
+                if not name:
+                    img = current.find('img')
+                    if img and 'alt' in img.attrs:
+                        name = img['alt'].replace('UpgradeIcon', '').replace('Upgrade', '').strip()
+                
+                # Clean up the name (remove any extra whitespace or newlines)
+                if name:
+                    name = ' '.join(name.split())  # Normalize whitespace
+                    upgrade_paths[path_name][tier-1]["name"] = name
+                    print(f"    Name: {name}")
+                else:
+                    print(f"    Warning: Could not extract name for {path_name} Tier {tier}")
+                
+                # Extract costs
+                cost_text = current.get_text()
+                cost_matches = re.findall(r'\$(\d{1,3}(?:,\d{3})*)', cost_text)
+                if cost_matches and len(cost_matches) >= 4:  # Should have 4 costs (E/M/H/I)
+                    costs = [int(c.replace(',', '')) for c in cost_matches[:4]]
+                    upgrade_paths[path_name][tier-1]["costs"] = costs
+                    print(f"    Costs: {costs}")
+                
+                # Extract description and effect
+                desc_elem = current.find('td', class_='bloons-upgradebox-body')
+                if desc_elem:
+                    # Split description and effect
+                    full_text = desc_elem.get_text('\n', strip=True)
+                    
+                    # Handle both 'Effect:' and 'effect:' variations
+                    effect_split = re.split(r'(?i)effect[\s:]*', full_text, maxsplit=1)
+                    
+                    if effect_split:
+                        description = effect_split[0].replace('Description:', '').strip()
+                        upgrade_paths[path_name][tier-1]["description"] = description
+                        print(f"    Description: {description[:50]}...")
+                        
+                        if len(effect_split) > 1:
+                            effect = effect_split[1].strip()
+                            upgrade_paths[path_name][tier-1]["effect"] = effect
+                            print(f"    Effect: {effect[:50]}...")
+                
+                # Extract icon
+                icon = current.find('img')
+                if icon and 'data-src' in icon.attrs:
+                    icon_url = icon['data-src']
+                    if icon_url.startswith('//'):
+                        icon_url = 'https:' + icon_url
+                    upgrade_paths[path_name][tier-1]["icon"] = icon_url
+                    print(f"    Icon: {icon_url}")
+                
+                tier += 1
+        
+        # Clean up any empty paths - only remove if no upgrades were found at all
+        for path in list(upgrade_paths.keys()):
+            # Consider a path valid if it has any non-empty upgrades
+            has_valid_upgrades = False
+            for upgrade in upgrade_paths[path]:
+                if upgrade.get('description') or upgrade.get('effect') or upgrade.get('costs', [0,0,0,0]) != [0,0,0,0]:
+                    has_valid_upgrades = True
+                    break
+            
+            if not has_valid_upgrades:
+                upgrade_paths[path] = []
+        
+        return upgrade_paths
+    
+    def _extract_upgrade_from_table(self, row: Tag) -> Optional[Dict[str, Any]]:
+        """
+        Extract upgrade information from a single upgrade table row.
+        
+        Args:
+            row: BeautifulSoup Tag representing a table row
+            
+        Returns:
+            Optional[Dict[str, Any]]: Dictionary containing upgrade details or None if extraction fails
+        """
+        try:
+            # This method is kept for backward compatibility but is no longer used
+            # as we now handle upgrades in _extract_upgrade_paths
+            return None
+        except Exception as e:
+            print(f"Error in _extract_upgrade_from_table: {e}")
+            import traceback
+            traceback.print_exc()
             return None
     
     def _extract_infobox_data(self, soup: BeautifulSoup) -> Dict[str, Any]:
@@ -125,6 +303,12 @@ class BTD6TowerScraper:
                 value = item.get_text(separator=' ', strip=True)
                 if key and value:
                     data[key] = value
+        
+        # Extract upgrade paths
+        print("  Extracting upgrade paths...")
+        upgrade_paths = self._extract_upgrade_paths(soup)
+        if upgrade_paths:
+            data['upgrade_paths'] = upgrade_paths
         
         return data
     
@@ -237,5 +421,85 @@ def main():
         print(f"\nData saved to {os.path.abspath(JSON_FILE)}")
 
 
+def test_upgrade_extraction():
+    """
+    Test the upgrade path extraction logic.
+    
+    This function tests the _extract_upgrade_paths method by:
+    1. Creating a BTD6TowerScraper instance
+    2. Fetching the Dart Monkey page
+    3. Extracting upgrade paths
+    4. Displaying the results in a readable format
+    5. Saving the results to a JSON file
+    """
+    print("=== Testing Upgrade Path Extraction ===\n")
+    
+    try:
+        # Initialize the scraper
+        scraper = BTD6TowerScraper()
+        
+        # Test with Dart Monkey page
+        test_url = "https://bloons.fandom.com/wiki/Dart_Monkey_(BTD6)"
+        print(f"Fetching {test_url}...")
+        
+        # Get the page content using the scraper's method to handle potential redirects
+        soup = scraper._get_page_content(test_url)
+        if not soup:
+            print("Failed to fetch the page content.")
+            return
+            
+        # Extract upgrade paths
+        print("\nExtracting upgrade paths...")
+        upgrade_paths = scraper._extract_upgrade_paths(soup)
+        
+        # Print results
+        if not upgrade_paths:
+            print("No upgrade paths found!")
+            return
+        
+        print(f"\nFound {len(upgrade_paths)} upgrade paths:")
+        for path_name, upgrades in upgrade_paths.items():
+            print(f"\n{path_name} (Tiers: {len(upgrades)}):")
+            print("-" * 50)
+            
+            for i, upgrade in enumerate(upgrades, 1):
+                if not upgrade.get('name') or upgrade['name'] == f"Tier {i}":
+                    continue
+                    
+                print(f"\nTier {i}: {upgrade['name']}")
+                print("-" * 30)
+                
+                # Print costs for each difficulty
+                if upgrade.get('costs'):
+                    print("\nCosts:")
+                    difficulties = ['Easy', 'Medium', 'Hard', 'Impoppable']
+                    for diff, cost in zip(difficulties, upgrade['costs']):
+                        if cost > 0:  # Only show non-zero costs
+                            print(f"  {diff}: ${cost:,}")
+                
+                # Print description if available
+                if upgrade.get('description'):
+                    print(f"\n{upgrade['description']}")
+                
+                # Print effect if available
+                if upgrade.get('effect'):
+                    print(f"\nEffect: {upgrade['effect']}")
+                
+                print("")
+        
+        # Save results to a file for inspection
+        output_file = 'upgrade_paths_test.json'
+        with open(output_file, 'w', encoding='utf-8') as f:
+            json.dump(upgrade_paths, f, indent=2, ensure_ascii=False)
+            
+        print(f"\nFull upgrade paths saved to {os.path.abspath(output_file)}")
+        
+    except Exception as e:
+        print(f"\nAn error occurred during upgrade extraction: {str(e)}")
+        import traceback
+        traceback.print_exc()
+
+
 if __name__ == "__main__":
-    main()
+    # Test upgrade extraction
+    test_upgrade_extraction()

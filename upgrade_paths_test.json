@@ -1,0 +1,188 @@
+{
+  "Path 1": [
+    {
+      "name": "Sharp Shots",
+      "costs": [
+        120,
+        140,
+        150,
+        170
+      ],
+      "description": "Can pop 1 extra Bloon per shot.",
+      "effect": "Gains +1 pierce, for 3 pierce by default. Gains +3 pierce with Crossbow or Sharp Shooter, and for Crossbow Master it gains +8 pierce.",
+      "icon": "https://static.wikia.nocookie.net/b__/images/4/44/SharpShotsUpgradeIcon.png/revision/latest/scale-to-width-down/64?cb=20200630055620&path-prefix=bloons"
+    },
+    {
+      "name": "Razor Sharp Shots",
+      "costs": [
+        170,
+        200,
+        215,
+        240
+      ],
+      "description": "Can pop 2 more bloons per shot.",
+      "effect": "Gains +2 pierce, for 5 pierce by default. Gains +5 pierce (total: +8) with Crossbow or Sharp Shooter, and for Crossbow Master it gains +8 pierce (total: +16).",
+      "icon": "https://static.wikia.nocookie.net/b__/images/0/07/RazorSharpShotsUpgradeIcon.png/revision/latest/scale-to-width-down/64?cb=20200630055637&path-prefix=bloons"
+    },
+    {
+      "name": "Spike-O-Pult",
+      "costs": [
+        270,
+        320,
+        345,
+        385
+      ],
+      "description": "Converts the Dart Monkey into a slower attacking Spike-o-pult that hurls large spiked balls. Each ball can pop lots of Bloons and rebounds off obstacles.",
+      "effect": "Hurls spiked balls that pop up to 19 bloons per shot, deal 2 damage and pop Frozen bloons, increases the range by 15%. Spiked balls bounce off obstacles and can rehit the same bloons again if the projectile hits any obstacle. Attacks slightly slower (1.15s instead of 0.95s).",
+      "icon": "https://static.wikia.nocookie.net/b__/images/8/8b/Spike-o-pultUpgradeIcon.png/revision/latest/scale-to-width-down/64?cb=20200529052917&path-prefix=bloons"
+    },
+    {
+      "name": "Juggernaut",
+      "costs": [
+        1530,
+        1800,
+        1945,
+        2160
+      ],
+      "description": "Hurls a giant spiked ball that pops lead and excels at crushing Ceramic and Fortified Bloons.",
+      "effect": "Hurls juggernaut balls that pop up to 61 bloons per shot, pop all Bloon types except Camo, deal 2 damage, +3 to Ceramics and +2 to Fortified, and gains extra projectile speed. Attacks slightly faster (1s instead of 1.15s). Inflicts a speed-based knockback for 0.15s upon hitting Bloons.",
+      "icon": "https://static.wikia.nocookie.net/b__/images/7/7e/JuggernautUpgradeIcon.png/revision/latest/scale-to-width-down/64?cb=20201219223918&path-prefix=bloons"
+    },
+    {
+      "name": "Ultra-Juggernaut",
+      "costs": [
+        12750,
+        15000,
+        16200,
+        18000
+      ],
+      "description": "Gigantic spiked ball splits twice into 6 Juggernaut balls for even more destructive power against Ceramic, Fortified and Lead Bloons.",
+      "effect": "Hurls gigantic juggernaut balls that retains knockback effect and each dealing 5 damage, +8 to Ceramics, +20 to leads and +5 to Fortified, have 210 pierce, travel faster, and split twice into 6 mini juggernaut balls every half pierce bloons hit. These mini juggernaut balls each have 2 damage, +3 ceramic damage, +2 fortified damage, and 50 pierce. Both main projectile and mini projectiles can rehit bloons if they hit any walls.",
+      "icon": "https://static.wikia.nocookie.net/b__/images/a/a0/UltraJuggernautUpgradeIcon.png/revision/latest/scale-to-width-down/64?cb=20201219223924&path-prefix=bloons"
+    }
+  ],
+  "Path 2": [
+    {
+      "name": "Quick Shots",
+      "costs": [
+        85,
+        100,
+        110,
+        120
+      ],
+      "description": "Shoots 15% faster.",
+      "effect": "Attacks +17.6% faster (0.85x attack cooldown).",
+      "icon": "https://static.wikia.nocookie.net/b__/images/2/2c/QuickShotsUpgradeIcon.png/revision/latest/scale-to-width-down/64?cb=20201130022911&path-prefix=bloons"
+    },
+    {
+      "name": "Very Quick Shots",
+      "costs": [
+        160,
+        190,
+        205,
+        230
+      ],
+      "description": "Shoots 33% faster!",
+      "effect": "Attacks +50% faster than base Dart Monkey (attack cooldown from 0.85x to 0.67x (~2/3x)).",
+      "icon": "https://static.wikia.nocookie.net/b__/images/8/88/VeryQuickShotsUpgradeIcon.png/revision/latest/scale-to-width-down/64?cb=20201130022928&path-prefix=bloons"
+    },
+    {
+      "name": "Triple Shot",
+      "costs": [
+        380,
+        450,
+        485,
+        540
+      ],
+      "description": "Throws 3 darts at a time instead of 1.",
+      "effect": "Throws 3 darts per attack, in a 30° spread, and increases attack speed by +33%.",
+      "icon": "https://static.wikia.nocookie.net/b__/images/8/81/TripleShotUpgradeIcon.png/revision/latest/scale-to-width-down/63?cb=20211204061228&path-prefix=bloons"
+    },
+    {
+      "name": "Super Monkey Fan Club",
+      "costs": [
+        6120,
+        7200,
+        7775,
+        8640
+      ],
+      "description": "Super Monkey Fan Club Ability: Converts up to 10 nearby Dart Monkeys including itself into Super Monkeys for 15 seconds. Regular attack speed also increased.",
+      "effect": "Gains an ability that transforms itself and up to 9 of the nearest non-special Dart Monkeys into Super Monkeys, which have 40 range. Cannot affect catapult-operating Dart Monkeys nor crossbow wielders nor the Plasma Monkey Fan Club. Has a cooldown of 50 seconds. Attacks 2x faster than Triple Shot (attack cooldown from 0.474s to 0.24s (~1/2).",
+      "icon": "https://static.wikia.nocookie.net/b__/images/5/52/SuperMonkeyFanClubUpgradeIcon.png/revision/latest/scale-to-width-down/62?cb=20201130023032&path-prefix=bloons"
+    },
+    {
+      "name": "Plasma Monkey Fan Club",
+      "costs": [
+        38250,
+        45000,
+        48600,
+        54000
+      ],
+      "description": "Elite membership of this club grants the Dart Monkeys even more power.",
+      "effect": "Ability now transforms the club leader and up to 20 of the nearest non-special Dart Monkeys into Super Monkeys that shoot plasma blasts instead of darts. The plasma attacks twice as fast, deals 2 damage per hit and has 5 pierce.",
+      "icon": "https://static.wikia.nocookie.net/b__/images/f/f1/PMFCUpgradeIcon.png/revision/latest/scale-to-width-down/64?cb=20201130034309&path-prefix=bloons"
+    }
+  ],
+  "Path 3": [
+    {
+      "name": "Long Range Darts",
+      "costs": [
+        75,
+        90,
+        95,
+        110
+      ],
+      "description": "Makes the Dart Monkey shoot further than normal.",
+      "effect": "Gains +8 range and increases projectile lifespan by 15%.",
+      "icon": "https://static.wikia.nocookie.net/b__/images/3/3b/LongRangeDartsUpgradeIcon.png/revision/latest/scale-to-width-down/62?cb=20200630055847&path-prefix=bloons"
+    },
+    {
+      "name": "Enhanced Eyesight",
+      "costs": [
+        170,
+        200,
+        215,
+        240
+      ],
+      "description": "Shoots even further and can detect Camo bloons.",
+      "effect": "Gains +8 range on top of previous upgrades, 20% increased projectile lifespan, 10% increased projectile speed, camo detection and the Camo Prioritization targeting option. Also more knockback force on Juggernaut.",
+      "icon": "https://static.wikia.nocookie.net/b__/images/9/98/EnhancedEyesightUpgradeIcon.png/revision/latest/scale-to-width-down/64?cb=20200630055857&path-prefix=bloons"
+    },
+    {
+      "name": "Crossbow",
+      "costs": [
+        530,
+        575,
+        620,
+        690
+      ],
+      "description": "Uses a long range Crossbow that can pop 3 layers of Bloon for every hit.",
+      "effect": "Deals 3 damage per hit, gains extra pierce, slightly increase projectile speed, and gains +12 range, for a total of 60 range.",
+      "icon": "https://static.wikia.nocookie.net/b__/images/2/29/CrossbowUpgradeIcon.png/revision/latest/scale-to-width-down/64?cb=20200625030453&path-prefix=bloons"
+    },
+    {
+      "name": "Sharp Shooter",
+      "costs": [
+        1740,
+        2050,
+        2215,
+        2460
+      ],
+      "description": "Sharp Shooter attacks faster and does powerful Crit shots every few shots that do a lot more damage.",
+      "effect": "Deals 6 damage per hit, attacks every 0.475s instead of 0.95s, projectile speed further increased, and lands a Critical Hit after every 10 shots. Crits deal 50 damage per hit.",
+      "icon": "https://static.wikia.nocookie.net/b__/images/7/7a/SharpShooterUpgradeIcon.png/revision/latest/scale-to-width-down/64?cb=20200625030439&path-prefix=bloons"
+    },
+    {
+      "name": "Crossbow Master",
+      "costs": [
+        18275,
+        21500,
+        23220,
+        25800
+      ],
+      "description": "Crossbow Master shoots really fast and devastates most Bloon types with ease.",
+      "effect": "Attacks every 0.2375s instead of 0.475s, and deals 8 damage per hit and deals 80 damage per Critical Hit, increases pierce from 4 to 8, range from 60 to 80, and applies Critical Hits every 5 shots instead of every 10 shots. Can also damage any bloon type.",
+      "icon": "https://static.wikia.nocookie.net/b__/images/6/6e/CrossbowMasterUpgradeIcon.png/revision/latest/scale-to-width-down/64?cb=20200604040908&path-prefix=bloons"
+    }
+  ]
+}
