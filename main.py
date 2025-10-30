@@ -9,8 +9,8 @@ import pandas as pd
 from tqdm.autonotebook import tqdm
 
 # change these variables to change the fandom instance & character category/ies
-FANDOM_SITE = 'coronationstreet'
-CATEGORY = 'Coronation_Street_characters'
+FANDOM_SITE = 'bloons'
+CATEGORY = 'Bloons_Wiki'
 CATEGORIES = [CATEGORY]
 JSON_FILE = f"projects/{FANDOM_SITE}.json"
 FANDOM_URL = f'https://{FANDOM_SITE}.fandom.com'
