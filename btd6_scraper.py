@@ -177,7 +177,7 @@ class BTD6TowerScraper:
                 
                 # Extract costs
                 cost_text = current.get_text()
-                cost_matches = re.findall(r'\$(\d{1,3}(?:,\d{3})*)', cost_text)
+                cost_matches = re.findall(r'\$([\d,]+)', cost_text)
                 if cost_matches and len(cost_matches) >= 4:  # Should have 4 costs (E/M/H/I)
                     costs = [int(c.replace(',', '')) for c in cost_matches[:4]]
                     upgrade_paths[path_name][tier-1]["costs"] = costs
@@ -502,4 +502,5 @@ def test_upgrade_extraction():
 
 if __name__ == "__main__":
     # Test upgrade extraction
-    test_upgrade_extraction()
+    #test_upgrade_extraction()
+    main()
