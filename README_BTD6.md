@@ -11,13 +11,50 @@ This script scrapes tower data from the [Bloons TD 6 Wiki](https://bloons.fandom
 
 ## Setup
 
-1. Ensure you have Python 3.7+ installed
+### Prerequisites
 
-2. Install the required dependencies:
+1. Ensure you have Python 3.7+ installed
+2. Install `uv` using [Homebrew](https://brew.sh/):
 
    ```bash
-   pip install requests pandas tqdm
+   brew install uv
    ```
+
+### Create and Activate Virtual Environment
+
+1. Create a new virtual environment:
+
+   ```bash
+   uv venv
+   ```
+
+2. Activate the virtual environment:
+
+   - On macOS/Linux:
+
+     ```bash
+     source .venv/bin/activate
+     ```
+
+   - On Windows (PowerShell):
+
+     ```powershell
+     .\.venv\Scripts\Activate.ps1
+     ```
+
+### Install Dependencies
+
+Install the required dependencies from requirements.txt:
+
+```bash
+uv pip install -r requirements.txt
+```
+
+Or install them directly:
+
+```bash
+uv pip install requests pandas tqdm beautifulsoup4
+```
 
 ## Usage
 
@@ -29,9 +66,9 @@ This script scrapes tower data from the [Bloons TD 6 Wiki](https://bloons.fandom
 
 2. The script will:
 
-   - Fetch all towers in the Primary Towers category
+   - Fetch all towers in the known categories
    - Extract their infobox data
-   - Save the results to `projects/bloons_primary_towers.json`
+   - Save the results to `projects/bloons_all_towers.json`
 
 ## Output Format
 
